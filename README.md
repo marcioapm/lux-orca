@@ -23,7 +23,7 @@ No port is opened, and lux and luxmux need no changes.
 | Key | Default |
 | --- | --- |
 | `tenant` | `LUX_TENANT`; required with an operator key |
-| `image` | `ghcr.io/marcioapm/luxmux:0.4.0`; any Debian or Ubuntu image with an `agent` user, git, jq and (for `GH_TOKEN`) gh |
+| `image` | `ghcr.io/marcioapm/luxmux:0.5.0`; any Debian or Ubuntu image with an `agent` user, git, jq and (for `GH_TOKEN`) gh |
 | `pool`, `size` | `ondemand-amd64`, `od-2-amd64` |
 | `egress` | GitHub, npm, Node, Ubuntu, Debian, Anthropic and OpenAI hosts, space separated |
 | `llm_url` | none; the root of an LLM proxy, without `/v1` |
@@ -52,6 +52,8 @@ with: adding a secret later needs a new workspace.
 ## Limits
 
 - Sleep keeps `/workspace` and the home directory. Processes end.
+- Each workspace adds one line, `run_…`, to `~/.ssh/known_hosts`. Deleting the
+  workspace leaves it there; it is harmless.
 - The first connection uploads Orca's server (about 215 MB on disk) from this machine.
 
 ## Change it
