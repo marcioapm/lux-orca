@@ -38,8 +38,10 @@ printf "%s\n" "$ORCA_LUX_PUBLIC_KEY" > "$d/authorized_keys"
 if [ -n "${GH_TOKEN:-}" ]; then
   git config --global --replace-all credential.https://github.com.helper "!gh auth git-credential"
 fi
-[ -z "$ORCA_LUX_GIT_NAME" ] || git config --global --replace-all user.name "$ORCA_LUX_GIT_NAME"
-[ -z "$ORCA_LUX_GIT_EMAIL" ] || git config --global --replace-all user.email "$ORCA_LUX_GIT_EMAIL"
+printf "%s\n" "$ORCA_LUX_GIT_IDENTITY" | while read -r k v; do
+  [ -z "$k" ] || git config --global --replace-all "$k" "$v"
+done
+unset ORCA_LUX_GIT_IDENTITY
 if [ -n "${ANTHROPIC_BASE_URL:-}" ]; then
   # Every agent takes its key from the environment; none is written to the home.
   export ANTHROPIC_AUTH_TOKEN="$LLMPROXY_API_KEY" AGY_LLM_GATEWAY_API_KEY="$LLMPROXY_API_KEY"
@@ -80,8 +82,7 @@ USER agent"
 spec="$(jq -n --arg name "orca/${ORCA_WORKSPACE_NAME:-$name}" --arg instance "${ORCA_VM_INSTANCE_ID:?missing}" \
   --arg cf "$containerfile" --arg start "$start" --arg stop "$stop" --arg pub "$pub" \
   --arg llm "${LLMPROXY_API_KEY:+$(setting llm_url '')}" --arg agy "$(setting agy_models 'claude-haiku-4-5,gemini-3.1-flash-lite')" \
-  --arg gitname "$(git -C "$ORCA_REPO_PATH" config user.name || true)" \
-  --arg gitemail "$(git -C "$ORCA_REPO_PATH" config user.email || true)" \
+  --arg identity "$(git -C "$ORCA_REPO_PATH" config --get-regexp '^(user|author|committer)\.(name|email)$' || true)" \
   --arg url "$url" --arg root "$root" \
   --arg pool "$(setting pool ondemand-amd64)" --arg size "$(setting size od-2-amd64)" \
   --arg egress "$(setting egress 'github.com *.github.com *.githubusercontent.com registry.npmjs.org nodejs.org *.ubuntu.com deb.debian.org *.anthropic.com claude.ai *.openai.com chatgpt.com')" '
@@ -90,7 +91,7 @@ spec="$(jq -n --arg name "orca/${ORCA_WORKSPACE_NAME:-$name}" --arg instance "${
     image: { build: { containerfile: $cf } },
     workload: { adapter: "generic", command: ["sh", "-c", $start],
       beforeStop: { command: ["sh", "-c", $stop], timeout: "10s" } },
-    env: ({ ORCA_LUX_PUBLIC_KEY: $pub, ORCA_LUX_GIT_NAME: $gitname, ORCA_LUX_GIT_EMAIL: $gitemail }
+    env: ({ ORCA_LUX_PUBLIC_KEY: $pub, ORCA_LUX_GIT_IDENTITY: $identity }
       + if $llm == "" then {} else {
           ANTHROPIC_BASE_URL: $llm, AGY_LLM_GATEWAY_URL: $llm,
           AGY_LLM_GATEWAY_WIRE_PROTOCOL: "genai", AGY_LLM_GATEWAY_MODELS: $agy,
