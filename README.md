@@ -14,24 +14,24 @@ No port is opened, and lux and luxmux need no changes.
 
 ## Set up
 
-1. Have `lux` (signed in), `jq`, `git` and `ssh-keygen` on this machine.
+1. Have `lux` (signed in), `jq`, `git` and OpenSSH on this machine.
 2. In Orca, turn on per-workspace environments (Settings, experimental).
 3. `orca plugin dev load <this folder>`, and approve it.
 
-`~/.config/orca-lux/config.json` is optional; every key has a default:
+`~/.config/lux-orca/config.json` is optional; every key has a default:
 
 | Key | Default |
 | --- | --- |
 | `tenant` | `LUX_TENANT`; required with an operator key |
-| `image` | `ghcr.io/marcioapm/luxmux:0.4.0`; any Debian or Ubuntu image with an `agent` user, git and jq |
+| `image` | `ghcr.io/marcioapm/luxmux:0.4.0`; any Debian or Ubuntu image with an `agent` user, git, jq and (for `GH_TOKEN`) gh |
 | `pool`, `size` | `ondemand-amd64`, `od-2-amd64` |
-| `egress` | GitHub, npm, Node, Ubuntu, Anthropic and OpenAI hosts, space separated |
+| `egress` | GitHub, npm, Node, Ubuntu, Debian, Anthropic and OpenAI hosts, space separated |
 | `llm_url` | none; the root of an LLM proxy, without `/v1` |
 | `agy_models` | `claude-haiku-4-5,gemini-3.1-flash-lite`; the models agy offers, first one used |
 
 ## Secrets
 
-Optional, in `~/.config/orca-lux/secrets.env`, which must be `chmod 600`:
+Optional, in `~/.config/lux-orca/secrets.env`, which must be `chmod 600`:
 
 ```
 LLMPROXY_API_KEY=...
