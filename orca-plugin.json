@@ -1,0 +1,11 @@
+{
+  "manifestVersion": 2,
+  "execution": "declarative",
+  "id": "lux",
+  "name": "Lux",
+  "version": "0.1.0",
+  "description": "Run Orca workspaces in isolated containers on lux.",
+  "repository": "https://github.com/marcioapm/orca-lux",
+  "engines": { "orca": ">=1.4.246" },
+  "contributes": { "vmRecipes": [{ "path": "recipes/lux.json" }] }
+}

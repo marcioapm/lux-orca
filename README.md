@@ -1,0 +1,60 @@
+# Lux for Orca
+
+Adds **Lux** to Orca's "Run on" menu: each workspace gets its own container on
+[lux](https://github.com/marcioapm/lux), stopped while the workspace sleeps.
+
+| Orca | lux |
+| --- | --- |
+| create | `lux run`, labelled with Orca's instance id |
+| sleep / wake | `lux stop` / `lux resume` |
+| delete | `lux terminate` |
+
+Orca connects over SSH through `lux exec`, which starts `sshd` per connection.
+No port is opened, and lux and luxmux need no changes.
+
+## Set up
+
+1. Have `lux` (signed in), `jq`, `git` and `ssh-keygen` on this machine.
+2. In Orca, turn on per-workspace environments (Settings, experimental).
+3. `orca plugin dev load <this folder>`, and approve it.
+
+`~/.config/orca-lux/config.json` is optional; every key has a default:
+
+| Key | Default |
+| --- | --- |
+| `tenant` | `LUX_TENANT`; required with an operator key |
+| `image` | `ghcr.io/marcioapm/luxmux:0.4.0`; any Debian or Ubuntu image with an `agent` user, git and jq |
+| `pool`, `size` | `ondemand-amd64`, `od-2-amd64` |
+| `egress` | GitHub, npm, Node, Ubuntu, Anthropic and OpenAI hosts, space separated |
+| `llm_url` | none; the root of an LLM proxy, without `/v1` |
+| `agy_models` | `claude-haiku-4-5,gemini-3.1-flash-lite`; the models agy offers, first one used |
+
+## Secrets
+
+Optional, in `~/.config/orca-lux/secrets.env`, which must be `chmod 600`:
+
+```
+LLMPROXY_API_KEY=...
+GH_TOKEN=...
+```
+
+- `LLMPROXY_API_KEY`, with `llm_url` set, points Claude Code, Codex,
+  OpenCode 1 and 2, and agy at the proxy.
+- `GH_TOKEN` lets lux clone private repositories, and `git` and `gh` fetch
+  and push from inside. Any agent in the workspace can read it, so prefer a
+  fine-grained token for the repositories you use.
+
+Both are lux env secrets: lux does not store them, and they are not in the
+home directory or its snapshots. Each wake reads this file again, so edit a
+value here to rotate it. A workspace keeps the set of names it was created
+with: adding a secret later needs a new workspace.
+
+## Limits
+
+- Sleep keeps `/workspace` and the home directory. Processes end.
+- The first connection uploads Orca's server (about 215 MB on disk) from this machine.
+
+## Change it
+
+Edit `src/`, then run `./build.sh`. Orca runs recipes from the user's
+repository, so the scripts are inlined into `recipes/lux.json`.
