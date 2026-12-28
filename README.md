@@ -15,9 +15,13 @@ No port is opened, and lux and luxmux need no changes.
 ## Set up
 
 1. Have `lux` (signed in), `jq`, `git` and OpenSSH on this machine.
-2. In Orca, turn on per-workspace environments (Settings, experimental).
-3. `orca plugin install marcioapm/lux-orca`. It prints what the plugin may do and
-   the command that approves it.
+2. In Orca's experimental settings, turn on **Cloud VM**.
+3. Run `orca-ide plugin install marcioapm/lux-orca` (`orca` on macOS). It prints
+   what the plugin may do and the command that approves it.
+4. Create a workspace and pick **Lux** under "Run on".
+
+On Linux, use `orca-ide`: outside Orca's own terminals, `orca` is usually the
+GNOME screen reader, which starts talking.
 
 `~/.config/lux-orca/config.json` is optional; every key has a default:
 
@@ -70,5 +74,5 @@ with: adding a secret later needs a new workspace.
 ## Change it
 
 Edit `src/`, run `./build.sh`, and load the folder with
-`orca plugin dev load <this folder>`. Orca runs recipes from the user's
+`orca-ide plugin dev load <this folder>`. Orca runs recipes from the user's
 repository, so the scripts are inlined into `recipes/lux.json`.
