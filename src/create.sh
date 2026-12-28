@@ -22,8 +22,7 @@ if [ -n "$dest" ]; then
   [ "$host" != ssh.github.com ] || host=github.com
   url="https://$host/${path#/}"
 fi
-# The GitHub token goes to GitHub only.
-case "$url" in https://github.com/*) ;; *) ORCA_LUX_GIT_TOKEN='' ;; esac
+github_token "$url"
 name="$(basename "$url" .git)"
 root="/workspace/repos/$name"
 # The Run's workload. sshd is not a daemon here: lux exec starts one per connection.

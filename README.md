@@ -36,14 +36,17 @@ Optional, in `~/.config/lux-orca/secrets.env`, which must be `chmod 600`:
 
 ```
 LLMPROXY_API_KEY=...
-GH_TOKEN=...
+GH_TOKEN_my-user=...
+GH_TOKEN_my-company=...
 ```
 
 - `LLMPROXY_API_KEY`, with `llm_url` set, points Claude Code, Codex,
   OpenCode 1 and 2, and agy at the proxy.
-- `GH_TOKEN` lets lux clone private repositories, and `git` and `gh` fetch
-  and push from inside. Any agent in the workspace can read it, so prefer a
-  fine-grained token for the repositories you use.
+- `GH_TOKEN_<owner>`, the owner in lowercase, is for that owner's GitHub
+  repositories. A workspace gets only the token of its own repository's owner,
+  as `GH_TOKEN`: lux clones with it, and `git` and `gh` fetch and push with it
+  inside. A plain `GH_TOKEN` is for owners without one of their own.
+  Any agent in the workspace can read it, so prefer a fine-grained token.
 
 Both are lux env secrets: lux does not store them, and they are not in the
 home directory or its snapshots. Each wake reads this file again, so edit a
