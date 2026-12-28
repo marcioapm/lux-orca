@@ -1,7 +1,7 @@
 # lux recipe for Orca. POSIX sh; stdout is only the result JSON.
 set -eu
 umask 077
-PATH="$PATH:$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin"
+PATH="$PATH:$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin"
 die() { echo "lux: $*" >&2; exit 1; }
 for tool in lux jq ssh ssh-keygen git; do
   command -v "$tool" >/dev/null 2>&1 || die "$tool is not installed or not on PATH"

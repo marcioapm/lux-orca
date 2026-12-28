@@ -28,6 +28,7 @@ No port is opened, and lux and luxmux need no changes.
 | `pool`, `size` | `ondemand-amd64`, `od-2-amd64` |
 | `egress` | GitHub, npm, Node, Ubuntu, Debian, Anthropic and OpenAI hosts, space separated |
 | `llm_url` | none; the root of an LLM proxy, without `/v1` |
+| `github_accounts` | none; the `gh` login to use for each repository owner (see Secrets) |
 | `agy_models` | `claude-haiku-4-5,gemini-3.1-flash-lite`; the models agy offers, first one used |
 
 ## Secrets
@@ -46,7 +47,13 @@ GH_TOKEN_my-company=...
   repositories. A workspace gets only the token of its own repository's owner,
   as `GH_TOKEN`: lux clones with it, and `git` and `gh` fetch and push with it
   inside. A plain `GH_TOKEN` is for owners without one of their own.
-  Any agent in the workspace can read it, so prefer a fine-grained token.
+- Or keep no GitHub token here, and name your `gh` logins in `config.json`:
+  `"github_accounts": { "my-user": "my-user", "my-company": "my-work-login" }`.
+  Every create and wake then asks `gh auth token` for that login's current
+  token. It can do everything the login can. A `GH_TOKEN_<owner>` wins over it.
+
+Any agent in the workspace can read them. A fine-grained `GH_TOKEN_<owner>`
+limits what a GitHub token gives away.
 
 Both are lux env secrets: lux does not store them, and they are not in the
 home directory or its snapshots. Each wake reads this file again, so edit a
